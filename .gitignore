@@ -1,0 +1,26 @@
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Test/build caches
+.pytest_cache/
+.mypy_cache/
+
+# Local virtual envs
+.venv/
+venv/
+
+# Editable install metadata
+*.egg-info/
+
+# CI/nightly generated artifacts
+docs/ci/
+docs/nightly/
+
+# Generated stress/guardrail artifacts (regenerate on demand)
+docs/stress_matrix_agg.csv
+docs/stress_matrix_samples.csv
+docs/stress_matrix_checks.csv
+docs/STRESS_MATRIX_SUMMARY.md
+docs/PERF_GUARDRAIL_SUMMARY.md
+docs/benchmark_matrix_avg_samples.csv

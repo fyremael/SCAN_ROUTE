@@ -1,0 +1,61 @@
+name: scanroute-ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  cpu-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,jax]"
+      - name: CPU test suite
+        run: python -m pytest -q
+      - name: CPU benchmark smoke
+        run: |
+          python -m scanroute.bench --n 4096 --d 64 --k 16 --iters 5 --warmup 2 --device cpu --dtype float32 --route-dist uniform
+          python -m scanroute.bench --n 4096 --d 64 --k 16 --iters 5 --warmup 2 --device cpu --dtype float32 --route-dist zipf --no-unpack
+
+  gpu-tests:
+    runs-on: [self-hosted, gpu]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,jax]"
+      - name: Verify CUDA
+        run: python -c "import torch; assert torch.cuda.is_available(), 'CUDA is required for gpu-tests lane'"
+      - name: GPU test suite
+        run: python -m pytest -q
+      - name: GPU benchmark smoke
+        run: |
+          python -m scanroute.bench --n 8192 --d 64 --k 16 --iters 5 --warmup 2 --device cuda --dtype float16 --route-dist uniform
+          python -m scanroute.bench --n 8192 --d 64 --k 16 --iters 5 --warmup 2 --device cuda --dtype float16 --route-dist block_local --no-unpack
+      - name: PR performance smoke matrix
+        run: |
+          python scripts/stress_matrix.py \
+            --profile pr_smoke \
+            --samples 8 \
+            --seed 1337 \
+            --output docs/ci/pr_smoke_agg.csv \
+            --samples-output docs/ci/pr_smoke_samples.csv \
+            --checks-output docs/ci/pr_smoke_checks.csv \
+            --summary-output docs/ci/PR_PERF_SUMMARY.md
+      - name: Upload PR perf artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-perf-smoke
+          path: docs/ci/
+          if-no-files-found: error
+          retention-days: 14
