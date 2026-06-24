@@ -1,6 +1,6 @@
 # JAX_BACKEND_PLAN.md — Algebraic Scan and XLA Backend
 
-## Implementation status (v0.2)
+## Implementation status (v0.4.0)
 
 Implemented prototype modules now live in `src/scanroute_jax/`:
 

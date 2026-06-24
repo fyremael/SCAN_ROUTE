@@ -259,6 +259,8 @@ def benchmark(
     payload_reuse = max(payload_repeats, 1)
 
     results: BenchmarkResults = {
+        "workload_kind": "benchmark",
+        "recipe_id": "",
         "backend": sched.backend,
         "device": str(dev),
         "dtype": dtype,

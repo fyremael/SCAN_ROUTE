@@ -54,16 +54,18 @@ def build() -> str:
     no_unpack_gain = _pct_improvement(torch_block_ms, triton_zipf_ms)
 
     today = date.today().isoformat()
-    md = f"""# Progress Showcase (v0.2)
+    md = f"""# Progress Showcase (v0.4.0)
 
 Updated: {today}
 
 ## What We Achieved
 
-- Re-architected from a single-backend reference into a backend-neutral `scanroute.core` with compatibility shims.
+- Re-architected from a single-backend reference into a backend-neutral `scanroute.core` with stable top-level API.
 - Brought up JAX adapter prototypes (dynamic + fixed-capacity path) and Triton backend modules.
 - Enabled real Triton kernel execution on WSL CUDA with reproducible matrix evidence.
+- Removed legacy v0.2 module-path shims (`scanroute.schedule`, `scanroute.ops`) in v0.3.0.
 - Added repeat-sampled benchmarking (`docs/benchmark_matrix_avg.csv`) to reduce decision noise.
+- Added production-oriented `scanroute.recipes` package and recipe matrix guardrails for community adoption.
 
 ## Performance Highlights (Averaged, {sample_count} runs/case)
 

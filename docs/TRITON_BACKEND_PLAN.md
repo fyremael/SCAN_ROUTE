@@ -1,6 +1,6 @@
 # TRITON_BACKEND_PLAN.md — Production Schedule Backend
 
-## Implementation status (v0.2)
+## Implementation status (v0.4.0)
 
 Staged prototype modules now live in `src/scanroute_triton/`:
 

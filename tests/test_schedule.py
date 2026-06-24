@@ -1,4 +1,4 @@
-import warnings
+import importlib
 from pathlib import Path
 
 import pytest
@@ -263,14 +263,8 @@ def test_benchmark_csv_append(tmp_path: Path):
     assert len(lines) == 3
 
 
-def test_compat_shims_emit_deprecation_warning():
-    from scanroute import ops as ops_shim
-    from scanroute import schedule as schedule_shim
-
-    routes = torch.tensor([0, 1, 0, 1], dtype=torch.long)
-    x = torch.randn(4, 3)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        sched = schedule_shim.build_schedule(routes, num_bins=2)
-        _ = ops_shim.pack(x, sched)
-    assert any(item.category is DeprecationWarning for item in caught)
+def test_legacy_module_paths_removed_in_v030():
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("scanroute.schedule")
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("scanroute.ops")

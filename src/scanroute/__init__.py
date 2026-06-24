@@ -1,7 +1,7 @@
-"""scanroute v0.2 public API.
+"""scanroute v0.4.0 public API.
 
-The v0.2 primary implementation surface is ``scanroute.core``.
-Top-level exports are retained for compatibility.
+The primary implementation surface is ``scanroute.core``.
+Top-level exports are retained as a stable convenience API.
 """
 
 from .backends import (
@@ -27,6 +27,18 @@ from .core import (
     segmented_apply,
     unpack,
 )
+from .recipes import (
+    GroupedLinearExpertBlock,
+    PackedChainBlock,
+    RecipeCase,
+    RecipeConfig,
+    RecipeModuleConfig,
+    RoutedExpertBlock,
+    ScheduleReuseExpertBlock,
+    build_recipe_case,
+    run_recipe_case,
+    run_recipe_cases,
+)
 
 __all__ = [
     "RoutingSchedule",
@@ -48,4 +60,14 @@ __all__ = [
     "is_backend_implemented",
     "get_backend_capabilities",
     "list_backends",
+    "RecipeConfig",
+    "RecipeCase",
+    "RecipeModuleConfig",
+    "GroupedLinearExpertBlock",
+    "RoutedExpertBlock",
+    "PackedChainBlock",
+    "ScheduleReuseExpertBlock",
+    "build_recipe_case",
+    "run_recipe_case",
+    "run_recipe_cases",
 ]

@@ -146,7 +146,7 @@ def build_schedule(
         implemented = ", ".join(sorted(IMPLEMENTED_BACKENDS))
         planned = ", ".join(sorted(PLANNED_BACKENDS))
         raise NotImplementedError(
-            f"backend={backend_name!r} is not implemented in scanroute v0.2. "
+            f"backend={backend_name!r} is not implemented in scanroute v0.4.0. "
             f"Implemented backends: {implemented}. Planned backends: {planned}."
         )
 

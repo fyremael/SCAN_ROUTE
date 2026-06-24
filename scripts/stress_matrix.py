@@ -477,6 +477,50 @@ def _run_soak_stress(
                 "detail": str(exc),
             }
         )
+
+    try:
+        from scanroute_triton.runtime import triton_runtime_status
+
+        status = triton_runtime_status()
+        triton_available = bool(status.get("triton_available", 0.0))
+        triton_runtime_ok = bool(status.get("triton_runtime_ok", 0.0))
+        triton_last_failure = str(status.get("triton_last_failure", ""))
+
+        if not triton_available:
+            checks.append(
+                {
+                    "check": "soak_triton_runtime_health",
+                    "status": "fail",
+                    "detail": "triton unavailable in CUDA soak context",
+                }
+            )
+        elif not triton_runtime_ok:
+            checks.append(
+                {
+                    "check": "soak_triton_runtime_health",
+                    "status": "fail",
+                    "detail": (
+                        "triton runtime unhealthy: "
+                        f"{triton_last_failure or 'unknown failure'}"
+                    ),
+                }
+            )
+        else:
+            checks.append(
+                {
+                    "check": "soak_triton_runtime_health",
+                    "status": "pass",
+                    "detail": "triton runtime healthy",
+                }
+            )
+    except Exception as exc:
+        checks.append(
+            {
+                "check": "soak_triton_runtime_health",
+                "status": "fail",
+                "detail": f"runtime status unavailable: {exc}",
+            }
+        )
     return checks
 
 
@@ -576,6 +620,8 @@ def _run_case_samples(
         row = {
             "case": case["name"],
             "suite": case["suite"],
+            "recipe_id": "",
+            "workload_kind": "benchmark",
             "sample_index": float(sample_idx),
             "sample_seed": float(sample_seed),
             **result,
@@ -595,6 +641,8 @@ def _run_case_samples(
     agg_row: dict[str, object] = {
         "case": case["name"],
         "suite": case["suite"],
+        "recipe_id": "",
+        "workload_kind": "benchmark",
         "backend": case["backend"],
         "device": case["device"],
         "route_dist": case["route_dist"],

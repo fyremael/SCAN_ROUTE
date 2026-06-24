@@ -43,6 +43,11 @@ def _key(row: dict[str, str]) -> tuple[str, str]:
     return (row.get("route_dist", ""), row.get("selected_mode", ""))
 
 
+def _format_key(key: tuple[str, str]) -> str:
+    route_dist, selected_mode = key
+    return f"route_dist={route_dist} mode={selected_mode}"
+
+
 def _torch_vs_triton_ratios(rows: list[dict[str, str]]) -> dict[tuple[str, str], float]:
     by_key: dict[tuple[str, str], dict[str, float]] = {}
     for row in rows:
@@ -132,15 +137,35 @@ def main() -> None:
 
     baseline_rows = _load_rows(baseline_path)
     current_rows = _load_rows(current_path)
-    baseline_by_case = _index_by_case(baseline_rows)
-
     failures: list[str] = []
     triton_checks: list[dict[str, str | float]] = []
-    for row in _canonical_rows(current_rows, backend="triton_scan"):
-        case = row["case"]
-        base = baseline_by_case.get(case)
-        if base is None:
-            failures.append(f"missing baseline case: {case}")
+    baseline_triton_rows = _canonical_rows(baseline_rows, backend="triton_scan")
+    current_triton_rows = _canonical_rows(current_rows, backend="triton_scan")
+
+    if not baseline_triton_rows:
+        failures.append("baseline has no canonical cuda triton_scan rows")
+    if not current_triton_rows:
+        failures.append("current has no canonical cuda triton_scan rows")
+
+    baseline_triton_by_case = _index_by_case(baseline_triton_rows)
+    current_triton_by_case = _index_by_case(current_triton_rows)
+
+    missing_current_cases = sorted(
+        set(baseline_triton_by_case.keys()) - set(current_triton_by_case.keys())
+    )
+    for case in missing_current_cases:
+        failures.append(f"missing current canonical triton case: {case}")
+
+    extra_current_cases = sorted(
+        set(current_triton_by_case.keys()) - set(baseline_triton_by_case.keys())
+    )
+    for case in extra_current_cases:
+        failures.append(f"missing baseline case: {case}")
+
+    for case in sorted(baseline_triton_by_case.keys()):
+        base = baseline_triton_by_case[case]
+        row = current_triton_by_case.get(case)
+        if row is None:
             continue
         cur_mean = _f(row, "routed_mean_ms")
         base_mean = _f(base, "routed_mean_ms")
@@ -175,13 +200,23 @@ def main() -> None:
 
     base_ratios = _torch_vs_triton_ratios(baseline_rows)
     cur_ratios = _torch_vs_triton_ratios(current_rows)
+    if not base_ratios:
+        failures.append("baseline has no canonical torch/triton ratio rows")
+    if not cur_ratios:
+        failures.append("current has no canonical torch/triton ratio rows")
+
+    base_ratio_keys = set(base_ratios.keys())
+    cur_ratio_keys = set(cur_ratios.keys())
+    for key in sorted(base_ratio_keys - cur_ratio_keys):
+        failures.append(f"missing current ratio coverage for {_format_key(key)}")
+    for key in sorted(cur_ratio_keys - base_ratio_keys):
+        failures.append(f"missing baseline ratio for {_format_key(key)}")
+
     ratio_checks: list[dict[str, str | float]] = []
-    for key, cur_ratio in sorted(cur_ratios.items()):
-        base_ratio = base_ratios.get(key)
+    for key in sorted(base_ratio_keys & cur_ratio_keys):
+        cur_ratio = cur_ratios[key]
+        base_ratio = base_ratios[key]
         route_dist, selected_mode = key
-        if base_ratio is None:
-            failures.append(f"missing baseline ratio for route_dist={route_dist} mode={selected_mode}")
-            continue
         ratio_ok = cur_ratio >= 1.10
         retention = cur_ratio / base_ratio if base_ratio > 0 else 0.0
         retention_ok = retention >= 0.90

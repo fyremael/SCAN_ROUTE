@@ -1,4 +1,4 @@
-# Benchmark Evidence Snapshot (v0.2, WSL, Triton Pass 4)
+# Benchmark Evidence Snapshot (v0.4.0, WSL, Triton Pass 4)
 
 Date captured: May 9, 2026.
 
